@@ -1,0 +1,18 @@
+{
+  "name": "unvite-example-solid",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "unvite",
+    "build": "unvite build",
+    "preview": "unvite preview",
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "@solidjs/web": "2.0.6",
+    "solid-js": "2.0.6"
+  },
+  "devDependencies": {
+    "typescript": "^5"
+  }
+}

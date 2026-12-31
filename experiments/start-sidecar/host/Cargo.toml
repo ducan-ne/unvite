@@ -1,0 +1,15 @@
+[package]
+name = "start-sidecar-host"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[workspace]
+
+[dependencies]
+libc = "0.2"
+oj_compiler = { git = "https://github.com/lovablelabs/oj", tag = "v0.5.20" }
+serde_json = "1"
+
+[profile.release]
+debug = false

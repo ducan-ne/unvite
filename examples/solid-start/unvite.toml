@@ -1,0 +1,8 @@
+plugins = [
+  { use = "solid", ssr = true, start = { middleware = "src/middleware.ts" } },
+]
+
+# The home page stays with the Worker.
+[prerender]
+origin = "https://solid.example"
+pages = ["/about"]

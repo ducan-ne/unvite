@@ -1,0 +1,63 @@
+name: Release
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: startsWith(github.ref, 'refs/tags/v')
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15
+            target: aarch64-apple-darwin
+          - runner: ubuntu-22.04
+            target: x86_64-unknown-linux-gnu
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build and smoke test
+        env:
+          TARGET: ${{ matrix.target }}
+        run: |
+          test "$GITHUB_REF_NAME" = "v$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml)"
+          rustc -vV | grep -Fx "host: $TARGET"
+          cargo build --release --locked --jobs 3
+          mkdir out
+          cp target/release/unvite "out/unvite-$TARGET.bin"
+          "out/unvite-$TARGET.bin" --version | grep -Fx "unvite ${GITHUB_REF_NAME#v}"
+          mkdir smoke
+          echo '<script type="module" src="./main.ts"></script>' > smoke/index.html
+          echo 'const msg: string = "unvite"; console.log(msg)' > smoke/main.ts
+          (cd smoke && "../out/unvite-$TARGET.bin" build && test -s dist/index.html)
+          cd out
+          shasum -a 256 "unvite-$TARGET.bin" > "unvite-$TARGET.bin.sha256"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: unvite-${{ matrix.target }}
+          path: out/
+          if-no-files-found: error
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd out
+          sha256sum -c *.sha256
+          gh release create "$GITHUB_REF_NAME" ./* --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes

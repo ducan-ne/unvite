@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 296" width="840" height="296" font-family="Arial, sans-serif" font-size="17" fill="#f8f8f8">
+<rect width="840" height="296" rx="14" fill="#17191d"/>
+<g font-weight="bold"><text x="185" y="39">Build time</text><text x="508" y="39">Peak memory</text></g>
+<path d="M24 57H816 M24 172H816" stroke="#393c42"/><text x="24" y="109" font-weight="bold" font-size="20">Bannerify</text><text x="24" y="135" fill="#c0c6d0" font-size="15">10,600 modules</text>
+<rect x="185" y="85" width="19.46" height="22" rx="4" fill="#ff8054"/><text x="214.5" y="102">0.93 s</text>
+<rect x="508" y="85" width="17.30" height="22" rx="4" fill="#ff8054"/><text x="535.3" y="102">573 MiB</text>
+<rect x="185" y="122" width="55.45" height="22" rx="4" fill="#a8b5cb"/><text x="250.5" y="139">2.65 s</text>
+<rect x="508" y="122" width="60.06" height="22" rx="4" fill="#a8b5cb"/><text x="578.1" y="139">1,989 MiB</text><text x="24" y="223" font-weight="bold" font-size="20">T3 Code</text><text x="24" y="249" fill="#c0c6d0" font-size="15">8,400 modules</text>
+<rect x="185" y="199" width="69.89" height="22" rx="4" fill="#ff8054"/><text x="264.9" y="216">3.34 s</text>
+<rect x="508" y="199" width="65.26" height="22" rx="4" fill="#ff8054"/><text x="583.3" y="216">2,161 MiB</text>
+<rect x="185" y="236" width="190.00" height="22" rx="4" fill="#a8b5cb"/><text x="385.0" y="253">9.08 s</text>
+<rect x="508" y="236" width="190.00" height="22" rx="4" fill="#a8b5cb"/><text x="708.0" y="253">6,292 MiB</text><circle cx="29" cy="33" r="6" fill="#ff8054"/><text x="42" y="39" font-size="16">unvite</text><circle cx="114" cy="33" r="6" fill="#a8b5cb"/><text x="127" y="39" font-size="16">Vite</text>
+</svg>

@@ -1,0 +1,175 @@
+{
+  "cpu": "Apple M1 Pro",
+  "runs": 5,
+  "starts": 3,
+  "components": 1000,
+  "unvite": "unvite 0.1.0",
+  "react": {
+    "build": [
+      {
+        "tool": "unvite",
+        "build ms": 246,
+        "min ms": 240,
+        "max ms": 247,
+        "rss MB": 198,
+        "js kB gzip": 260,
+        "css kB gzip": 3.7
+      },
+      {
+        "tool": "Vite",
+        "build ms": 475,
+        "min ms": 470,
+        "max ms": 480,
+        "rss MB": 588,
+        "js kB gzip": 266,
+        "css kB gzip": 3.7
+      }
+    ],
+    "dev": [
+      {
+        "tool": "unvite",
+        "page ms": 851,
+        "min ms": 850,
+        "max ms": 858,
+        "update ms": 70,
+        "rss MB": 496
+      },
+      {
+        "tool": "Vite, first start",
+        "page ms": 1069,
+        "min ms": 1067,
+        "max ms": 1078,
+        "update ms": 158,
+        "rss MB": 844
+      },
+      {
+        "tool": "Vite, next starts",
+        "page ms": 868,
+        "min ms": 867,
+        "max ms": 870,
+        "update ms": 171,
+        "rss MB": 403
+      },
+      {
+        "tool": "Vite, bundledDev",
+        "page ms": 890,
+        "min ms": 874,
+        "max ms": 913,
+        "update ms": 76,
+        "rss MB": 788
+      }
+    ]
+  },
+  "react-compiler": {
+    "build": [
+      {
+        "tool": "unvite",
+        "build ms": 379,
+        "min ms": 373,
+        "max ms": 380,
+        "rss MB": 300,
+        "js kB gzip": 293,
+        "css kB gzip": 3.7
+      },
+      {
+        "tool": "Vite",
+        "build ms": 667,
+        "min ms": 655,
+        "max ms": 678,
+        "rss MB": 749,
+        "js kB gzip": 299,
+        "css kB gzip": 3.7
+      }
+    ],
+    "dev": [
+      {
+        "tool": "unvite",
+        "page ms": 960,
+        "min ms": 958,
+        "max ms": 961,
+        "update ms": 74,
+        "rss MB": 578
+      },
+      {
+        "tool": "Vite, first start",
+        "page ms": 1202,
+        "min ms": 1194,
+        "max ms": 1209,
+        "update ms": 172,
+        "rss MB": 819
+      },
+      {
+        "tool": "Vite, next starts",
+        "page ms": 1030,
+        "min ms": 1006,
+        "max ms": 1038,
+        "update ms": 168,
+        "rss MB": 411
+      },
+      {
+        "tool": "Vite, bundledDev",
+        "page ms": 998,
+        "min ms": 987,
+        "max ms": 1032,
+        "update ms": 83,
+        "rss MB": 926
+      }
+    ]
+  },
+  "solid": {
+    "build": [
+      {
+        "tool": "unvite",
+        "build ms": 150,
+        "min ms": 150,
+        "max ms": 162,
+        "rss MB": 161,
+        "js kB gzip": 85,
+        "css kB gzip": 3.7
+      },
+      {
+        "tool": "Vite",
+        "build ms": 501,
+        "min ms": 499,
+        "max ms": 503,
+        "rss MB": 415,
+        "js kB gzip": 86,
+        "css kB gzip": 3.7
+      }
+    ],
+    "dev": [
+      {
+        "tool": "unvite",
+        "page ms": 283,
+        "min ms": 278,
+        "max ms": 284,
+        "update ms": 49,
+        "rss MB": 198
+      },
+      {
+        "tool": "Vite, first start",
+        "page ms": 1230,
+        "min ms": 1217,
+        "max ms": 1242,
+        "update ms": 145,
+        "rss MB": 482
+      },
+      {
+        "tool": "Vite, next starts",
+        "page ms": 1163,
+        "min ms": 1159,
+        "max ms": 1167,
+        "update ms": 134,
+        "rss MB": 336
+      },
+      {
+        "tool": "Vite, bundledDev",
+        "page ms": 753,
+        "min ms": 752,
+        "max ms": 759,
+        "update ms": 62,
+        "rss MB": 386
+      }
+    ]
+  }
+}

@@ -1,0 +1,25 @@
+input = ["index.html", "epub-preview.html"]
+assetsInclude = ["**/*.wasm"]
+plugins = ["tanstack-router", "react-compiler", "tailwindcss"]
+[resolve]
+dedupe = ["react", "react-dom"]
+[build]
+sourcemap = true
+manifest = true
+[worker]
+format = "es"
+[define]
+"import.meta.env.VITE_WS_URL" = '""'
+"import.meta.env.VITE_HTTP_URL" = '""'
+"import.meta.env.VITE_T3CODE_RELAY_URL" = '""'
+"import.meta.env.VITE_CLERK_PUBLISHABLE_KEY" = '""'
+"import.meta.env.VITE_CLERK_JWT_TEMPLATE" = '""'
+"import.meta.env.VITE_CLERK_CLI_OAUTH_CLIENT_ID" = '""'
+"import.meta.env.VITE_RELAY_OTLP_TRACES_URL" = '""'
+"import.meta.env.VITE_RELAY_OTLP_TRACES_DATASET" = '""'
+"import.meta.env.VITE_RELAY_OTLP_TRACES_TOKEN" = '""'
+"import.meta.env.VITE_HOSTED_APP_URL" = '""'
+"import.meta.env.VITE_HOSTED_APP_CHANNEL" = '""'
+"import.meta.env.T3CODE_DESKTOP_UPDATE_REPOSITORY" = '""'
+"import.meta.env.VITE_RELEASE_CHANNEL" = '""'
+"import.meta.env.APP_VERSION" = '"0.1.18"'

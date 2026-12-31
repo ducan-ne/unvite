@@ -1,0 +1,13 @@
+plugins = ["tanstack-start", "tailwindcss", "mdx", "./plugins/sitemap.lua"]
+
+[environments.client]
+input = "src/scripts/*.ts"
+
+[html]
+serviceWorker = "src/sw.js"
+
+# The home page stays with the Worker.
+[prerender]
+origin = "https://start.example"
+shell = "/app"
+pages = ["/about", "/copy", "/notes/*", "/docs", "/docs/**"]

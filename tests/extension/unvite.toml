@@ -1,0 +1,15 @@
+input = ["onboarding.html", "pages/settings.html"]
+plugins = [{ use = "./plugins/manifest.lua", origin = "${TEST_ORIGIN:-https://default.example}" }]
+build.target = "chrome130"
+
+[define]
+ORIGIN = '"${TEST_ORIGIN:-https://default.example}"'
+ROLE = '"page"'
+
+[environments.background]
+input = "src/background.ts"
+define.ROLE = '"background"'
+
+[environments.status]
+input = "../extension/src/status.ts"
+build.rolldownOptions.output = { format = "iife", name = "extension" }

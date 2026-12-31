@@ -1,0 +1,9 @@
+[resolve.alias]
+"big-library/*" = "./stubs/small.ts"
+
+[define]
+__FEATURE__ = false
+
+[html]
+head = "stubs/head.html"
+serviceWorker = "stubs/sw.js"

@@ -1,0 +1,12 @@
+{
+  "private": true,
+  "description": "Where the files here come from. `bun run update` copies them. rolldown is the version of the crate in Cargo.toml, and vite is one that depends on it.",
+  "scripts": {
+    "update": "bun install --no-save && cp node_modules/vite/dist/client/bundledDevClient.mjs vite-client.mjs && cp node_modules/rolldown/dist/experimental-runtime.mjs rolldown-runtime.mjs && cp node_modules/@vitejs/plugin-react/dist/refresh-runtime.js react-refresh.js && rm -r node_modules"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "6.4.0",
+    "rolldown": "1.6.0",
+    "vite": "8.5.0-beta.0"
+  }
+}

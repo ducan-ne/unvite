@@ -1,0 +1,14 @@
+define.ROLE = '"shared"'
+
+[environments.api]
+consumer = "server"
+input = "src/api.ts"
+
+[environments.render]
+consumer = "server"
+input = "src/render.ts"
+define.ROLE = '"render"'
+
+[environments.render.build.rolldownOptions.output]
+chunkFileNames = "chunks/[name].js"
+codeSplitting.groups = [{ name = "shapes", test = '/shapes\.ts$' }]

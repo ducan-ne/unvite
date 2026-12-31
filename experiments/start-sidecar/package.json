@@ -1,0 +1,1 @@
+{ "name": "unvite-start-sidecar", "private": true, "type": "module", "dependencies": { "@tanstack/start-plugin-core": "1.173.2" } }

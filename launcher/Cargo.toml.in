@@ -1,0 +1,14 @@
+[package]
+name = "unvite"
+version = "0.1.0"
+edition = "2024"
+description = "Launcher for unvite, a native dev server and build tool for React and Solid 2. Downloads and verifies the matching GitHub release on first use."
+license = "MIT"
+repository = "https://github.com/ducan-ne/unvite"
+keywords = ["vite", "react", "solid", "bundler", "rolldown"]
+categories = ["command-line-utilities", "web-programming"]
+include = ["src/**", "checksums.txt", "Cargo.lock", "LICENSE"]
+
+[dependencies]
+sha2 = "0.10"
+tempfile = "3"

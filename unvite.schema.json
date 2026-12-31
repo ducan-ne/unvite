@@ -1,0 +1,3102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Config",
+  "description": "The options of an app.",
+  "type": "object",
+  "properties": {
+    "plugins": {
+      "description": "The built-in plugins of the app and its own ones, which are Lua files.",
+      "$ref": "#/$defs/Plugins"
+    },
+    "base": {
+      "$ref": "#/$defs/Base"
+    },
+    "input": {
+      "description": "The HTML files of the app, or scripts. `index.html` by default.",
+      "$ref": "#/$defs/Input"
+    },
+    "define": {
+      "description": "Constants of the code. A string is a JavaScript expression, and all else is its value.",
+      "$ref": "#/$defs/Define"
+    },
+    "resolve": {
+      "$ref": "#/$defs/Resolve"
+    },
+    "build": {
+      "$ref": "#/$defs/Build"
+    },
+    "css": {
+      "$ref": "#/$defs/Css"
+    },
+    "worker": {
+      "$ref": "#/$defs/WebWorker"
+    },
+    "tsconfig": {
+      "description": "Takes one tsconfig.json for all files. By default each file has the nearest one that lists\nit.",
+      "type": [
+        "string",
+        "null"
+      ],
+      "default": null
+    },
+    "publicDir": {
+      "description": "The folder with files that stay as they are, or `false` for none. `public` by default.",
+      "$ref": "#/$defs/Folder"
+    },
+    "envDir": {
+      "description": "The folder with the `.env` files, or `false` for none. The root by default.",
+      "$ref": "#/$defs/Folder"
+    },
+    "envPrefix": {
+      "description": "The start of the variables that the code can read. `VITE_` by default.",
+      "$ref": "#/$defs/OneOrMany"
+    },
+    "appType": {
+      "$ref": "#/$defs/AppType"
+    },
+    "assetsInclude": {
+      "description": "Patterns for more files that an import gets the URL of, such as `**/*.gltf`.",
+      "$ref": "#/$defs/OneOrMany",
+      "default": []
+    },
+    "html": {
+      "$ref": "#/$defs/Html"
+    },
+    "server": {
+      "$ref": "#/$defs/Server"
+    },
+    "preview": {
+      "description": "The server of the build. It takes from `[server]` what it does not have, but for `port` and\n`open`.",
+      "$ref": "#/$defs/Server"
+    },
+    "prerender": {
+      "description": "Pages of an app that renders on a server, which the build writes as files, and a sitemap of\nthem.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Prerender"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "environments": {
+      "description": "What differs in one build of the app. Here each has the options at the top of the file too.",
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/Environment"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "Plugins": {
+      "type": "array",
+      "items": {
+        "anyOf": [
+          {
+            "enum": [
+              "tanstack-router",
+              "tanstack-start",
+              "tailwindcss",
+              "react-compiler",
+              "mdx",
+              "svgr",
+              "css-injected-by-js",
+              "singlefile",
+              "basic-ssl",
+              "solid",
+              "solid-svg",
+              "stylex"
+            ]
+          },
+          {
+            "type": "string",
+            "pattern": "^\\./.*\\.lua$"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "include": {
+                "description": "The folders that the compiler runs on. All of the app by default.",
+                "type": [
+                  "array",
+                  "null"
+                ],
+                "items": {
+                  "type": "string"
+                }
+              },
+              "exclude": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "default": []
+              },
+              "use": {
+                "const": "react-compiler"
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "use"
+            ]
+          },
+          {
+            "description": "The names are those of `@solidjs/vite-plugin`.",
+            "type": "object",
+            "properties": {
+              "ssr": {
+                "description": "Renders the app on a server, a Cloudflare Worker. It needs `start`.",
+                "type": "boolean",
+                "default": false
+              },
+              "start": {
+                "description": "Makes the entries of the app from `src/App.tsx`. `true`, or its options.",
+                "$ref": "#/$defs/OnOrOptions"
+              },
+              "exclude": {
+                "description": "The folders with components of React, such as those of a package in the same app.",
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "default": []
+              },
+              "use": {
+                "const": "solid"
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "use"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "themes": {
+                "description": "The theme of the code blocks, or a light and a dark one.",
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "minItems": 1,
+                "maxItems": 2,
+                "default": [
+                  "github-light-default",
+                  "github-dark-default"
+                ]
+              },
+              "use": {
+                "const": "mdx"
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "use"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "targets": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/CopyTarget"
+                },
+                "minItems": 1
+              },
+              "use": {
+                "const": "static-copy"
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "use",
+              "targets"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "use": {
+                "type": "string",
+                "pattern": "^\\./.*\\.lua$"
+              }
+            },
+            "required": [
+              "use"
+            ]
+          }
+        ]
+      }
+    },
+    "OnOrOptions": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "$ref": "#/$defs/SolidStart"
+        }
+      ]
+    },
+    "SolidStart": {
+      "type": "object",
+      "properties": {
+        "app": {
+          "description": "The component of the app. `src/App.tsx` by default.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "document": {
+          "description": "The component of the page around the app, with `<html>` and `<HydrationScript />`.\n`src/Document.tsx` by default, or one of unvite.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "middleware": {
+          "description": "Exports `(event, next) => Response` as default, or an array of them. Each request goes\nthrough it.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "serverRenderSetup": {
+          "description": "Exports `(event, App) => Component | void` as default. It runs before the server renders a\npage, and can give another component for it.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "clientSetup": {
+          "description": "Runs in the browser before the app.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "renderMode": {
+          "$ref": "#/$defs/RenderMode",
+          "default": "stream"
+        },
+        "productionErrorBoundary": {
+          "description": "Shows a page with status 500 for an error of a component. `true` by default.",
+          "type": "boolean",
+          "default": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "RenderMode": {
+      "oneOf": [
+        {
+          "description": "The page comes in parts, and what is not ready comes last.",
+          "type": "string",
+          "const": "stream"
+        },
+        {
+          "description": "The page comes when all of it is ready.",
+          "type": "string",
+          "const": "async"
+        }
+      ]
+    },
+    "CopyTarget": {
+      "description": "Files that the build has as they are.",
+      "type": "object",
+      "properties": {
+        "src": {
+          "description": "A file, a folder, or a pattern such as `node_modules/pdfjs-dist/cmaps/*`, from the root.",
+          "type": "string"
+        },
+        "dest": {
+          "description": "The folder in `outDir` that gets it.",
+          "type": "string"
+        },
+        "rename": {
+          "description": "The name of the file or the folder there.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "src",
+        "dest"
+      ]
+    },
+    "Base": {
+      "description": "The path of the app on its server, such as `/app/`, or the URL of its files, such as\n`https://cdn.example/`. With `./` the build works in any folder. `/` by default.",
+      "type": "string"
+    },
+    "Input": {
+      "description": "A file, a list of files, or a table with a name for each file.",
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      ]
+    },
+    "Define": {
+      "description": "Constants of the code. A string is a JavaScript expression, and all else is its value.",
+      "type": "object",
+      "additionalProperties": true
+    },
+    "Resolve": {
+      "description": "How an import finds its file.",
+      "type": "object",
+      "properties": {
+        "alias": {
+          "description": "Import specifiers and what stands in for each: a path that starts with `./`, `../` or `/`,\nfrom the root, or the name of a package. A folder also stands for what is under it. A key\nthat ends with `/*` gives one file to all the specifiers under it.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "default": {}
+        },
+        "dedupe": {
+          "description": "Packages that the app has one copy of: the one that the root finds.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "conditions": {
+          "description": "The conditions of `exports` in a package.json. `development|production` stands for the one\nof the build.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "default": null
+        },
+        "mainFields": {
+          "description": "The fields of a package.json that name its entry.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "default": null
+        },
+        "extensions": {
+          "description": "What an import can leave out at its end.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "default": null
+        },
+        "preserveSymlinks": {
+          "description": "Takes the path of a symlink for the file, and not where it leads.",
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "Build": {
+      "description": "The options of a build. Those that are for the whole app go at the top of the file only.",
+      "type": "object",
+      "properties": {
+        "target": {
+          "description": "The oldest browsers that run the code, such as `chrome130` or `es2022`, or `false` to leave\nthe code as it is. `baseline-widely-available` by default, and `false` for a Worker.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Target"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "outDir": {
+          "description": "The folder of the build. `dist` by default.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "assetsDir": {
+          "description": "The folder in `outDir` of the scripts, the stylesheets and the other files. `assets` by\ndefault.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "assetsInlineLimit": {
+          "description": "A file that is smaller, in bytes, goes into the code as a data URL. 4096 by default.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint",
+          "minimum": 0,
+          "default": null
+        },
+        "cssCodeSplit": {
+          "description": "Whether a lazy chunk loads its own stylesheet. `true` by default. With `false`, the app has\none stylesheet.",
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "default": null
+        },
+        "cssTarget": {
+          "description": "As `target`, for the stylesheets. It is `target` by default.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Target"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "cssMinify": {
+          "description": "It is `minify` by default.",
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "default": null
+        },
+        "sourcemap": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Sourcemap"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "minify": {
+          "description": "`true` by default.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Minify"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "rolldownOptions": {
+          "description": "The options of Rolldown, with the names of its JavaScript library.",
+          "$ref": "#/$defs/RolldownOptions",
+          "default": {}
+        },
+        "manifest": {
+          "description": "Writes which files each module became: `true` for `.vite/manifest.json`, or the path of the\nfile.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Manifest"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "emptyOutDir": {
+          "description": "Whether a build empties `outDir`. By default it does if the folder is in the root.",
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "default": null
+        },
+        "copyPublicDir": {
+          "description": "Whether the build has the files of `publicDir`. `true` by default.",
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "default": null
+        },
+        "modulePreload": {
+          "description": "Whether a page loads the chunks that a script imports before the script asks for them.\n`true` by default.",
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "default": null
+        },
+        "reportCompressedSize": {
+          "description": "Whether the list of the files has their size with gzip. `true` by default.",
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "default": null
+        },
+        "chunkSizeWarningLimit": {
+          "description": "A script that is larger, in kB, gets a warning. 500 by default.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0,
+          "default": null
+        }
+      },
+      "additionalProperties": false
+    },
+    "Target": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "string"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      ]
+    },
+    "Sourcemap": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "$ref": "#/$defs/SourcemapKind"
+        }
+      ]
+    },
+    "SourcemapKind": {
+      "oneOf": [
+        {
+          "description": "In the script itself.",
+          "type": "string",
+          "const": "inline"
+        },
+        {
+          "description": "A file that the script does not name.",
+          "type": "string",
+          "const": "hidden"
+        }
+      ]
+    },
+    "Minify": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "$ref": "#/$defs/Minifier"
+        }
+      ]
+    },
+    "Minifier": {
+      "type": "string",
+      "enum": [
+        "oxc"
+      ]
+    },
+    "RolldownOptions": {
+      "type": "object",
+      "properties": {
+        "watch": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/WatchOption"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "transform": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": true
+        },
+        "external": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "platform": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Platform"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "shimMissingExports": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "profilerNames": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "makeAbsoluteExternalsRelative": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/MakeAbsoluteExternalsRelative"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "context": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "preserveEntrySignatures": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PreserveEntrySignatures"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "inject": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/InjectImport"
+          }
+        },
+        "dropLabels": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "optimization": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/OptimizationOption"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "charset": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/OutputCharset"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "checks": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ChecksOptions"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "logLevel": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LogLevel"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "moduleTypes": {
+          "description": "Key is the file extension. The extension should start with a `.`. E.g. `\".txt\"`.",
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": {
+            "$ref": "#/$defs/ModuleType"
+          }
+        },
+        "treeshake": {
+          "$ref": "#/$defs/TreeshakeOptions"
+        },
+        "devtools": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DevtoolsOptions"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "experimental": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ExperimentalOptions"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "output": {
+          "type": "object",
+          "properties": {
+            "assetFileNames": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "banner": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "chunkFileNames": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "codeSplitting": {
+              "description": "Mirrors the public `codeSplitting: boolean | CodeSplittingOptions`. The object\nform (`Advanced`) carries the manual chunk grouping config; it is decomposed into\nthe gate + `NormalizedBundlerOptions::manual_code_splitting` during normalization.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/CodeSplittingMode"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "comments": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/CommentsOptions"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "dynamicImportInCjs": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "entryFileNames": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "esModule": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/EsModuleFlag"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "exports": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/OutputExports"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "extend": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "externalLiveBindings": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "footer": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "format": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/OutputFormat"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "generatedCode": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/GeneratedCodeOptions"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "globals": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "additionalProperties": {
+                "type": "string"
+              }
+            },
+            "hashCharacters": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/HashCharacters"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "intro": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "keepNames": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "legalComments": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/LegalComments"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "minify": {
+              "$ref": "#/$defs/SimpleMinifyOptions"
+            },
+            "minifyInternalExports": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "name": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "outro": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "paths": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "additionalProperties": {
+                "type": "string"
+              }
+            },
+            "polyfillRequire": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "postBanner": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "postFooter": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "preserveModules": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "preserveModulesRoot": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "sanitizeFilename": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "sourcemap": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/SourceMapType"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "sourcemapBaseUrl": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "sourcemapDebugIds": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "sourcemapExcludeSources": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "sourcemapFileNames": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "strict": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/StrictMode"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "strictExecutionOrder": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "topLevelVar": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "virtualDirname": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "InputItem": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "import": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "import"
+      ]
+    },
+    "Platform": {
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "browser",
+            "neutral"
+          ]
+        },
+        {
+          "description": "Represents the Node.js platform.",
+          "type": "string",
+          "const": "node"
+        }
+      ]
+    },
+    "OutputCharset": {
+      "type": "string",
+      "enum": [
+        "ascii",
+        "utf8"
+      ]
+    },
+    "OutputFormat": {
+      "type": "string",
+      "enum": [
+        "esm",
+        "cjs",
+        "iife",
+        "umd"
+      ]
+    },
+    "OutputExports": {
+      "type": "string",
+      "enum": [
+        "auto",
+        "default",
+        "named",
+        "none"
+      ]
+    },
+    "GeneratedCodeOptions": {
+      "type": "object",
+      "properties": {
+        "symbols": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "symbols"
+      ]
+    },
+    "SourceMapType": {
+      "type": "string",
+      "enum": [
+        "File",
+        "Inline",
+        "Hidden"
+      ]
+    },
+    "EsModuleFlag": {
+      "description": "This configuration determines how the bundler should handle the synthetic `__esModule` property in the CJS and IIFE format.\nIt is rollup-capable, and the rollup default is `IfDefaultProp`.\nYou may find rollup explanation [here](https://rollupjs.org/configuration-options/#output-esmodule).\n\n> Whether to add a `__esModule: true` property when generating exports for non-ES formats.\n> This property signifies that the exported value is the namespace of an ES module and that the default\n> export of this module corresponds to the `.default` property of the exported object.\n>\n> *From rollupjs.org*",
+      "oneOf": [
+        {
+          "description": "Always generate `Object.defineProperty(exports, \"__esModule\", { value: true });`\nin the CJS and IIFE format. It is similar to other bundlers' behavior.",
+          "type": "string",
+          "const": "always"
+        },
+        {
+          "description": "Never generate the synthetic `__esModule` property in the CJS and IIFE format.",
+          "type": "string",
+          "const": "never"
+        },
+        {
+          "description": "Generate the synthetic `__esModule` property in the CJS and IIFE format only\nif the module has a default export.\n\n> It will only add the property when using named exports mode and there also is a default export.\n> The subtle difference is that if there is no default export,\n> consumers of the CommonJS version of your library will get all named exports as\n> default export instead of an error or `undefined`.\n> We chose to make this the default value as the `__esModule` property is not a standard\n> followed by any JavaScript runtime and leads to many interop issues,\n> so we want to limit its use to the cases where it is really needed.\n>\n> *From rollupjs.org*\n\nFor example, rolldown will define the `__esModule` property in the following entry code:\n\n```js\nexport default function() {}\nexport const a = 1; // For this module, rolldown will automatically regard it as the `named` export mode.\n```\n\nAnd rolldown won't generate the `__esModule` property in the following entry code:\n\n```js\nexport const a = 1;\n```",
+          "type": "string",
+          "const": "if-default-prop"
+        }
+      ]
+    },
+    "HashCharacters": {
+      "type": "string",
+      "enum": [
+        "base64",
+        "base36",
+        "hex"
+      ]
+    },
+    "ModuleType": {
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "js",
+            "jsx",
+            "ts",
+            "tsx",
+            "json",
+            "text",
+            "base64",
+            "dataurl",
+            "binary",
+            "empty",
+            "css",
+            "asset",
+            "copy"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "custom": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "custom"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "ResolveOptions": {
+      "description": "A simple wrapper around `oxc_resolver::ResolveOptions` to make it easier to use in the `rolldown_resolver` crate.\nSee [oxc_resolver::ResolveOptions](https://docs.rs/oxc_resolver/latest/oxc_resolver/struct.ResolveOptions.html) for more information.",
+      "type": "object",
+      "properties": {
+        "alias": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              }
+            ],
+            "minItems": 2,
+            "maxItems": 2
+          }
+        },
+        "aliasFields": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "conditionNames": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "exportsFields": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "extensions": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "extensionAlias": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            ],
+            "minItems": 2,
+            "maxItems": 2
+          }
+        },
+        "mainFields": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "mainFiles": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "modules": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "symlinks": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "yarnPnp": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "TreeshakeOptions": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "$ref": "#/$defs/InnerOptions"
+        }
+      ]
+    },
+    "InnerOptions": {
+      "type": "object",
+      "properties": {
+        "moduleSideEffects": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "annotations": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "manualPureFunctions": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          }
+        },
+        "unknownGlobalSideEffects": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "commonjs": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "propertyReadSideEffects": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PropertyReadSideEffects"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "propertyWriteSideEffects": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PropertyWriteSideEffects"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "invalidImportSideEffects": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "PropertyReadSideEffects": {
+      "type": "string",
+      "enum": [
+        "always",
+        "false"
+      ]
+    },
+    "PropertyWriteSideEffects": {
+      "type": "string",
+      "enum": [
+        "always",
+        "false"
+      ]
+    },
+    "ExperimentalOptions": {
+      "type": "object",
+      "properties": {
+        "importAttributes": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "resolveNewUrlToAsset": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "importDefer": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "wasmSourcePhase": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/WasmSourcePhase"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "attachDebugInfo": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AttachDebugInfo"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "chunkImportMap": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "fileName": {
+                  "type": "string"
+                },
+                "include": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  ]
+                }
+              },
+              "additionalProperties": false
+            }
+          ]
+        },
+        "chunkModulesOrder": {
+          "type": "string",
+          "enum": [
+            "exec-order",
+            "module-id"
+          ]
+        },
+        "onDemandWrapping": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "chunkOptimization": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ChunkOptimizationOption"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "lazyBarrel": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "DevModeOptions": {
+      "type": "object",
+      "properties": {
+        "implement": {
+          "description": "Custom dev mode runtime implementation.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "lazy": {
+          "description": "Enable lazy compilation for dynamic imports.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "hotUpdate": {
+          "description": "Call the `hotUpdate` plugin hook. Off by default. The `hotUpdate` dev option also turns it on.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "AttachDebugInfo": {
+      "type": "string",
+      "enum": [
+        "none",
+        "simple",
+        "full"
+      ]
+    },
+    "ChunkImportMap": {
+      "type": "object",
+      "properties": {
+        "baseUrl": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "fileName": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "include": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "ChunkModulesOrderBy": {
+      "type": "string",
+      "enum": [
+        "execOrder",
+        "moduleId"
+      ]
+    },
+    "ChunkOptimizationOption": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "$ref": "#/$defs/ChunkOptimizationOptions"
+        }
+      ]
+    },
+    "ChunkOptimizationOptions": {
+      "type": "object",
+      "properties": {
+        "mergeCommonChunks": {
+          "type": "boolean",
+          "default": true
+        },
+        "avoidRedundantChunkLoads": {
+          "type": "boolean",
+          "default": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "CacheOptions": {
+      "description": "`experimental.cache`: the persistent scan cache.",
+      "type": "object",
+      "properties": {
+        "dir": {
+          "description": "A relative path is resolved against `cwd`.",
+          "type": "string"
+        },
+        "maxAge": {
+          "description": "Milliseconds. Cache data that was not used for longer is removed. `None` removes nothing.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "cacheKey": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "buildDependencies": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "assumeUnchanged": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "assumeCacheableHooks": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AssumeCacheableHooks"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "watchMode": {
+          "description": "Set by the JavaScript API, not by users: the value that JavaScript plugins read as\n`this.meta.watchMode`. A plugin can give another result in watch mode, so it is an input\nof the module key.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "packageVersion": {
+          "description": "Set by the JavaScript API, not by users: the version of the `rolldown` package. A preview\nbuild has the commit in it, while the version of the Rust crates stays the one of the last\nrelease. It is an input of the module key.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "dir"
+      ]
+    },
+    "AssumeCacheableHooks": {
+      "description": "Treats hooks that do not set `cache` as if they set `cache: true`.\nRolldown cannot check this assumption, so it is meant for tests and measurements.",
+      "type": "object",
+      "properties": {
+        "resolveId": {
+          "description": "Also applies to `resolveDynamicImport`.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "load": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "transform": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "WasmSourcePhase": {
+      "description": "How the output gets the `WebAssembly.Module` of a bundled `.wasm` file that the input imports\nin the source phase (`import source x from './a.wasm'`).\nSee internal-docs/source-phase-imports/design.md.",
+      "oneOf": [
+        {
+          "description": "`import source x from './assets/a-[hash].wasm'`. The runtime must support source phase\nimports of WebAssembly, as recent Node.js versions and Cloudflare Workers do. Needs the `esm`\nformat.",
+          "type": "string",
+          "const": "preserve"
+        },
+        {
+          "description": "`import x from './assets/a-[hash].wasm'`. For runtimes and tools that support only a default\nimport of a `.wasm` file, which gives its `WebAssembly.Module`.",
+          "type": "string",
+          "const": "default-import"
+        },
+        {
+          "description": "Fetches the asset and compiles it with `WebAssembly.compileStreaming` when supported and the\nresponse has the `application/wasm` MIME type, falling back to `response.arrayBuffer()` and\n`WebAssembly.compile`. Passes `{ builtins: [\"js-string\"], importedStringConstants:\n\"wasm:js/string-constants\" }` as compile options. Uses top-level await, so it needs the `esm`\nformat.",
+          "type": "string",
+          "const": "fetch"
+        },
+        {
+          "description": "`new WebAssembly.Module(readFileSync(url), compileOptions)` with `node:fs` and\n`{ builtins: [\"js-string\"], importedStringConstants: \"wasm:js/string-constants\" }`. Works in\nevery format. The default file URL needs `import.meta.url`, so in a format without it, a\n`resolveFileUrl` hook must give the URL.",
+          "type": "string",
+          "const": "fs"
+        }
+      ]
+    },
+    "SimpleMinifyOptions": {
+      "description": "A simple minify option that can be either a boolean or a string, used for rolldown rust testing.",
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "string"
+        }
+      ]
+    },
+    "InjectImport": {
+      "title": "Usage",
+      "description": "- `import { Promise } from 'es6-promise'` => `InjectImport::named(\"Promise\", None,\"es6-promise\")`\n- `import { Promise as P } from 'es6-promise'` => `InjectImport::named(\"Promise\", Some(\"P\"), \"es6-promise\")`\n- `import $ from 'jquery'` => `InjectImport::named(\"default\", Some(\"$\"), \"jquery\")`\n- `import $ from 'jquery'` => `InjectImport::default(\"$\", \"jquery\")`\n- `import * as fs from 'node:fs'` => `InjectImport::namespace(\"fs\", \"node:fs\")`\n\n---\n\n- `InjectImport::named(\"default\", Some(\"Object.assign\"), \"es6-object-assign\")`\n- `InjectImport::default(\"Object.assign\", \"es6-object-assign\")`\n\nare special forms to inject shims to the following code:\n```js\nconsole.log(Object.assign({ a: 1 }, { b: 2 }));\n```\n\nwill be, after the injection, transformed to:\n\n```js\nimport object_assign from \"es6-object-assign\";\nconsole.log(object_assign({ a: 1 }, { b: 2 }));\n```",
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "named"
+            },
+            "imported": {
+              "type": "string"
+            },
+            "alias": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "from": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "imported",
+            "from"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "namespace"
+            },
+            "alias": {
+              "type": "string"
+            },
+            "from": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "alias",
+            "from"
+          ]
+        }
+      ]
+    },
+    "CodeSplittingMode": {
+      "description": "Controls how code splitting is performed. Mirrors the public\n`codeSplitting: boolean | CodeSplittingOptions` option.\n\n- `Bool(true)`: Default behavior, automatic code splitting with lazy-loaded dynamic imports.\n- `Bool(false)`: Inline all dynamic imports into a single bundle (no code splitting).\n- `Advanced(..)`: Automatic code splitting enabled, with user-directed chunk grouping\n  (the object form). During normalization this is decomposed into the gate\n  (`code_splitting`) plus the grouping config (`manual_code_splitting`).",
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "$ref": "#/$defs/ManualCodeSplittingOptions"
+        }
+      ]
+    },
+    "ManualCodeSplittingOptions": {
+      "type": "object",
+      "properties": {
+        "minShareCount": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "minSize": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "maxSize": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "minModuleSize": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "maxModuleSize": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "includeDependenciesRecursively": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "groups": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/MatchGroup"
+          }
+        },
+        "experimentalInlineCommonChunks": {
+          "description": "See internal-docs/inline-common-chunks/design.md. Experimental.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/InlineCommonChunksOptions"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "MatchGroup": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "test": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "priority": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "minSize": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "maxSize": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "minShareCount": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "minModuleSize": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "maxModuleSize": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "entriesAware": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "entriesAwareMergeThreshold": {
+          "description": "Only effective when `entriesAware` is set to `true`.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "tags": {
+          "description": "Filter modules by tags. Only modules with all specified tags are captured.\n\nTags only select the modules the group captures: with `includeDependenciesRecursively`\nenabled (the default), their dependencies join the group whatever their tags.\nSet it to `false` to keep only the tagged modules.\n\nSee internal-docs/module-tags/implementation.md",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/BuiltinModuleTag"
+          }
+        },
+        "includeDependenciesRecursively": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "name"
+      ]
+    },
+    "BuiltinModuleTag": {
+      "description": "Schema-only enum for built-in module tags. Used by `schemars` to generate\na restricted JSON Schema for the `tags` field. Not used at runtime.",
+      "type": "string",
+      "enum": [
+        "$initial"
+      ]
+    },
+    "InlineCommonChunksOptions": {
+      "description": "`output.codeSplitting.inlineChunks`, as the user wrote it.\n\nSee internal-docs/inline-common-chunks/design.md.",
+      "type": "object",
+      "properties": {
+        "maxSize": {
+          "description": "A candidate's pre-render size must be strictly smaller than this. `0` (the default) turns\nthe feature off; positive infinity removes the size limit.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "maxDuplicatedSize": {
+          "description": "A candidate is kept as a file when its pre-render size times the number of files beyond the\nfirst that would print a copy reaches this. Absent means 50 KiB; positive infinity means no\nlimit.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        }
+      },
+      "additionalProperties": false
+    },
+    "ChecksOptions": {
+      "type": "object",
+      "properties": {
+        "circularDependency": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "eval": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "missingGlobalName": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "missingNameOptionForIifeExport": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "invalidAnnotation": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "mixedExports": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "unresolvedEntry": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "unresolvedImport": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "filenameConflict": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "moduleLevelDirective": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "commonJsVariableInEsm": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "importIsUndefined": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "emptyImportMeta": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "toleratedTransform": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "cannotCallNamespace": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "configurationFieldConflict": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "preferBuiltinFeature": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "couldNotCleanDirectory": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "bundlerTimings": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "pluginTimings": {
+          "description": "Deprecated alias for `bundlerTimings`. Rolldown uses `bundlerTimings` if both options have values.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "duplicateShebang": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "unsupportedTsconfigOption": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "ineffectiveDynamicImport": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "largeBarrelModules": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "sourcemapBroken": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "namespaceConflict": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "shimmedExport": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "deprecatedImportAssertion": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "invalidImportAttribute": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "droppedImportAttribute": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "ineffectiveChunkOptimization": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "WatchOption": {
+      "type": "object",
+      "properties": {
+        "skipWrite": {
+          "type": "boolean"
+        },
+        "buildDelay": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "watcher": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/WatcherFileWatcherOptions"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "include": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "exclude": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "skipWrite"
+      ]
+    },
+    "WatcherFileWatcherOptions": {
+      "description": "Filesystem watcher settings shared by build watch and the dev engine.\nSee internal-docs/watch-mode/implementation.md#backend-selection.",
+      "type": "object",
+      "properties": {
+        "usePolling": {
+          "description": "Use polling instead of native filesystem events.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "pollInterval": {
+          "description": "Poll interval in milliseconds, when polling is enabled.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "compareContentsForPolling": {
+          "description": "Compare file contents to detect changes when polling is enabled.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "useDebounce": {
+          "description": "Coalesce filesystem events before delivering them to the build coordinator.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "debounceDelay": {
+          "description": "Debounce delay in milliseconds, when debouncing is enabled.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "debounceTickRate": {
+          "description": "Debouncer tick rate in milliseconds; defaults to one quarter of the debounce delay.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "LegalComments": {
+      "oneOf": [
+        {
+          "description": "Don't preserve any comment",
+          "type": "string",
+          "const": "none"
+        },
+        {
+          "description": "Preserve all legal comments",
+          "type": "string",
+          "const": "inline"
+        }
+      ]
+    },
+    "CommentsOptions": {
+      "description": "Resolved comments options with explicit boolean flags.",
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "$ref": "#/$defs/RawCommentsObject"
+        }
+      ]
+    },
+    "RawCommentsObject": {
+      "type": "object",
+      "properties": {
+        "legal": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "annotation": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "jsdoc": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "MakeAbsoluteExternalsRelative": {
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "IfRelativeSource"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "Bool": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "Bool"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "DevtoolsOptions": {
+      "type": "object",
+      "properties": {
+        "sessionId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "mode": {
+          "description": "`\"full\"` (default): write JSON-lines devtools logs to disk.\n`\"report\"`: aggregate the same event stream in-memory and emit an agent-readable\nreport (`metrics.json` + `module-graph.json` + markdown views + per-build `history.jsonl`) instead of the\nmulti-GB `logs.json`, under `node_modules/.rolldown/report/<output dir>`. Any other value\nis an error.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "LogLevel": {
+      "type": "string",
+      "enum": [
+        "silent",
+        "warn",
+        "info",
+        "debug"
+      ]
+    },
+    "PreserveEntrySignatures": {
+      "type": "string",
+      "enum": [
+        "allow-extension",
+        "strict",
+        "exports-only",
+        "false"
+      ]
+    },
+    "OptimizationOption": {
+      "type": "object",
+      "properties": {
+        "inlineConst": {
+          "description": "Inline constant everywhere not always generate smaller bundle, e.g.\n```js\n// index.js\nimport {long_string} from './foo.js'\nconsole.log(long_string);\nconsole.log(long_string);\nconsole.log(long_string);\nconsole.log(long_string);\nconsole.log(long_string);\n// foo.js\nexport const long_string = 'this is a very long string that will be inlined everywhere';\n```\n\nOptions:\n- `None`: Use default behavior (false)\n- `Some(InlineConstOption::Bool(false))`: Disable inlining\n- `Some(InlineConstOption::Bool(true))`: Inline everywhere\n- `Some(InlineConstOption::Config({ mode: Some(Smart), .. }))`: Only inline when the output is speculated to be smaller\n- `Some(InlineConstOption::Config({ mode: Some(All), pass: n }))`: Inline everywhere with n passes",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/InlineConstOption"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "pifeForModuleWrappers": {
+          "description": "Use PIFE patterns for module wrappers so that JS engines can compile the functions eagerly.\nThis improves the initial execution performance.\nSee <https://v8.dev/blog/preparser#pife> for more details about the optimization.\n\nThe default is `false` for `Platform::Neutral` and `true` for the other platforms. The\nwrappers of the modules that `import defer` evaluates lazily use the pattern also for\n`Platform::Neutral`. Only an explicit `false` turns it off for them.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "InlineConstOption": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "$ref": "#/$defs/InlineConstConfig"
+        }
+      ]
+    },
+    "InlineConstConfig": {
+      "type": "object",
+      "properties": {
+        "mode": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/InlineConstMode"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "pass": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0,
+          "default": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "InlineConstMode": {
+      "type": "string",
+      "enum": [
+        "all",
+        "smart"
+      ]
+    },
+    "TsConfig": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "string"
+        }
+      ]
+    },
+    "StrictMode": {
+      "description": "Controls whether `\"use strict\"` is emitted in the output.\n\nSee [`rollupjs.org/configuration-options/#output-strict`](https://rollupjs.org/configuration-options/#output-strict).",
+      "oneOf": [
+        {
+          "description": "Respect the `\"use strict\"` directives from the source code.\nThis is the default behavior.",
+          "type": "string",
+          "const": "auto"
+        },
+        {
+          "description": "Always emit `\"use strict\"` at the top of the output (not applicable for ESM format).",
+          "type": "string",
+          "const": "always"
+        },
+        {
+          "description": "Never emit `\"use strict\"` in the output.",
+          "type": "string",
+          "const": "never"
+        }
+      ]
+    },
+    "Manifest": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "string"
+        }
+      ]
+    },
+    "Css": {
+      "description": "The options of stylesheets.",
+      "type": "object",
+      "properties": {
+        "modules": {
+          "description": "The stylesheets with the name `*.module.css`, or `false` for no such stylesheets.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Modules"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "preprocessorOptions": {
+          "$ref": "#/$defs/Preprocessors"
+        }
+      },
+      "additionalProperties": false
+    },
+    "Modules": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "$ref": "#/$defs/ModulesOptions"
+        }
+      ]
+    },
+    "ModulesOptions": {
+      "type": "object",
+      "properties": {
+        "scopeBehaviour": {
+          "description": "Whether the names of a stylesheet are its own. `local` by default.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Scope"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "globalModulePaths": {
+          "description": "Regular expressions for the files whose names stay as they are.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "exportGlobals": {
+          "description": "Exports the names of `:global(…)` too.",
+          "type": "boolean",
+          "default": false
+        },
+        "generateScopedName": {
+          "description": "The form of a name, such as `[name]__[local]___[hash:base64:5]`.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "hashPrefix": {
+          "description": "Goes into the hash of each name.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "localsConvention": {
+          "description": "The form of a name in the code: `camelCase` adds one to it, and `camelCaseOnly` replaces it.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Convention"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "Scope": {
+      "type": "string",
+      "enum": [
+        "global",
+        "local"
+      ]
+    },
+    "Convention": {
+      "type": "string",
+      "enum": [
+        "camelCase",
+        "camelCaseOnly",
+        "dashes",
+        "dashesOnly"
+      ]
+    },
+    "Preprocessors": {
+      "type": "object",
+      "properties": {
+        "scss": {
+          "$ref": "#/$defs/Sass"
+        },
+        "sass": {
+          "$ref": "#/$defs/Sass"
+        }
+      },
+      "additionalProperties": false
+    },
+    "Sass": {
+      "type": "object",
+      "properties": {
+        "additionalData": {
+          "description": "Code for the start of each stylesheet.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "loadPaths": {
+          "description": "Folders for `@use` to look in.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        }
+      },
+      "additionalProperties": false
+    },
+    "WebWorker": {
+      "description": "`[worker]`: the web workers.",
+      "type": "object",
+      "properties": {
+        "format": {
+          "$ref": "#/$defs/WorkerFormat"
+        },
+        "rolldownOptions": {
+          "description": "As `build.rolldownOptions`, for the workers.",
+          "$ref": "#/$defs/RolldownOptions",
+          "default": {}
+        }
+      },
+      "additionalProperties": false
+    },
+    "WorkerFormat": {
+      "oneOf": [
+        {
+          "description": "One script, for any worker.",
+          "type": "string",
+          "const": "iife"
+        },
+        {
+          "description": "A module, which can have lazy chunks.",
+          "type": "string",
+          "const": "es"
+        }
+      ]
+    },
+    "Folder": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "string"
+        }
+      ]
+    },
+    "OneOrMany": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      ]
+    },
+    "AppType": {
+      "oneOf": [
+        {
+          "description": "A path without a file gets `index.html`, whose script knows what to show.",
+          "type": "string",
+          "const": "spa"
+        },
+        {
+          "description": "A path without a file is not found.",
+          "type": "string",
+          "const": "mpa"
+        }
+      ]
+    },
+    "Html": {
+      "type": "object",
+      "properties": {
+        "head": {
+          "description": "A file with HTML for the end of `<head>`.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "serviceWorker": {
+          "description": "A service worker, written to /sw.js. `__REVISION__` in it becomes the hash of the pages, or\nof the shell of an app with TanStack Start.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        }
+      },
+      "additionalProperties": false
+    },
+    "Server": {
+      "description": "The dev server. `[preview]` takes from it what it does not have, but for `port` and `open`.",
+      "type": "object",
+      "properties": {
+        "host": {
+          "description": "The address to listen on, or `true` for all of them. `localhost` by default.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Host"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "port": {
+          "description": "5173 for the dev server and 4173 for the preview. If it is taken, the next free one.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint16",
+          "minimum": 0,
+          "maximum": 65535,
+          "default": null
+        },
+        "strictPort": {
+          "description": "Stops if the port is taken.",
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "default": null
+        },
+        "https": {
+          "description": "The files of a certificate. The plugin `basic-ssl` makes one.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Https"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "open": {
+          "description": "Opens the browser: `true`, or the path of a page.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Open"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "proxy": {
+          "description": "Paths that another server answers. A key is the start of a path, or a regular expression if\nit starts with `^`. The value is a URL, or a table with options.",
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": {
+            "$ref": "#/$defs/Proxy"
+          }
+        },
+        "cors": {
+          "description": "Whether pages of any origin can read what the server sends. By default those of localhost\ncan.",
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "default": null
+        },
+        "allowedHosts": {
+          "description": "The names of the server besides localhost and IP addresses, or `true` for any. One that\nstarts with a dot stands for its subdomains too.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AllowedHosts"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "headers": {
+          "description": "Headers of each response.",
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": {
+            "type": "string"
+          },
+          "default": null
+        },
+        "hmr": {
+          "description": "`false` turns off hot updates. `{ overlay = false }` keeps errors out of the page.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Hmr"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "Host": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "string"
+        }
+      ]
+    },
+    "Https": {
+      "description": "The files of a certificate, in the form PEM.",
+      "type": "object",
+      "properties": {
+        "cert": {
+          "type": "string"
+        },
+        "key": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "cert",
+        "key"
+      ]
+    },
+    "Open": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "string"
+        }
+      ]
+    },
+    "Proxy": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "$ref": "#/$defs/ProxyOptions"
+        }
+      ]
+    },
+    "ProxyOptions": {
+      "type": "object",
+      "properties": {
+        "target": {
+          "type": "string"
+        },
+        "changeOrigin": {
+          "description": "Sends the host of the target instead of the one that the browser asked for.",
+          "type": "boolean",
+          "default": false
+        },
+        "ws": {
+          "description": "Passes WebSockets on too.",
+          "type": "boolean",
+          "default": false
+        },
+        "rewrite": {
+          "description": "Changes the path: a regular expression, and what replaces its first match.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "prefixItems": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "minItems": 2,
+          "maxItems": 2
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "target"
+      ]
+    },
+    "AllowedHosts": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      ]
+    },
+    "Hmr": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "$ref": "#/$defs/HmrOptions"
+        }
+      ]
+    },
+    "HmrOptions": {
+      "description": "Where the page finds the server, if that is not where the page is from.",
+      "type": "object",
+      "properties": {
+        "overlay": {
+          "description": "Whether errors show over the page. `true` by default.",
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "default": null
+        },
+        "protocol": {
+          "description": "`ws` or `wss`.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "host": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "clientPort": {
+          "description": "The port that the page asks, such as that of a proxy.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint16",
+          "minimum": 0,
+          "maximum": 65535,
+          "default": null
+        }
+      },
+      "additionalProperties": false
+    },
+    "Prerender": {
+      "type": "object",
+      "properties": {
+        "origin": {
+          "description": "Where the app runs, such as `https://example.com`: the pages and the sitemap have it in\ntheir URLs.",
+          "type": "string",
+          "format": "uri"
+        },
+        "pages": {
+          "description": "Paths such as `/about`. One with a `*` stands for each page of that form that another page\nhere links to: `/blog/*`, or `/docs/**` for all the folders.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "shell": {
+          "description": "The path of a page that only the browser renders. The build writes the root route of it\nwithout the page, which is the same for all of them, to `_shell.html`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "server": {
+          "description": "A command that serves the build on `http://127.0.0.1:$PORT`, for an app without wrangler.\n`wrangler dev` by default.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "origin"
+      ]
+    },
+    "Environment": {
+      "description": "The options of one build, over those at the top of the file. `client` has the pages and `ssr`\nthe Worker of an app that renders on a server. Each other name is a script or a Worker of its own.",
+      "type": "object",
+      "properties": {
+        "input": {
+          "description": "The HTML files or the scripts of the client, or the script of another environment. With\nTanStack Start, `client` can have scripts that the server puts in its pages: files, or\npatterns such as `src/pages/**/*.ts`.",
+          "$ref": "#/$defs/Input"
+        },
+        "consumer": {
+          "description": "Who runs the script: `client`, a browser, or `server`, a Cloudflare Worker, which gets a\nfolder of its own. `client` by default.",
+          "$ref": "#/$defs/Consumer"
+        },
+        "define": {
+          "$ref": "#/$defs/Define"
+        },
+        "resolve": {
+          "$ref": "#/$defs/Resolve"
+        },
+        "build": {
+          "$ref": "#/$defs/Build"
+        }
+      },
+      "additionalProperties": false
+    },
+    "Consumer": {
+      "type": "string",
+      "enum": [
+        "client",
+        "server"
+      ]
+    }
+  }
+}

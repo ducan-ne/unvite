@@ -1,0 +1,103 @@
+[package]
+name = "unvite"
+version = "0.1.0"
+description = "A lightweight alternative to Vite for React and Solid 2, built with Rust and Rolldown"
+license = "MIT"
+repository = "https://github.com/ducan-ne/unvite"
+edition = "2024"
+publish = false
+
+[dependencies]
+aho-corasick = "1"
+anstream = "1"
+anyhow = "1"
+arcstr = "1"
+axum = { version = "0.8", features = ["ws"] }
+clap = { version = "4", features = ["derive"] }
+dotenvy = "0.15"
+fast-glob = "1"
+flate2 = "1"
+futures = "0.3"
+getrandom = "0.4"
+giallo = { version = "0.6", features = ["dump"] }
+http-body-util = "0.1"
+hyper = { version = "1", features = ["client", "http1"] }
+hyper-rustls = { version = "0.27", default-features = false, features = ["http1", "ring", "webpki-tokio"] }
+hyper-util = { version = "0.1", features = ["client-legacy", "http1", "tokio"] }
+if-addrs = "0.16"
+jiff = "0.2"
+lightningcss = "=1.0.0-alpha.72"
+lol_html = "3"
+mime_guess = "2"
+mlua = { version = "0.12", features = ["lua54", "vendored", "send", "serde"] }
+notify = "9"
+open = "5"
+owo-colors = "4"
+oxc = { version = "0.164", features = ["semantic", "ast_visit"] }
+oxc_react_compiler = "0.164"
+oxc_resolver = "11.25"
+percent-encoding = "2"
+rayon = "1"
+rcgen = { version = "0.14", default-features = false, features = ["crypto", "pem", "ring"] }
+regex = "1"
+roxmltree = "0.21"
+rolldown = "=1.6.0"
+rolldown_common = { version = "=1.6.0", features = ["deserialize_bundler_options"] }
+rolldown_dev = "=1.6.0"
+rolldown_error = "=1.6.0"
+rolldown_plugin = "=1.6.0"
+rolldown_plugin_esm_external_require = "=1.6.0"
+rolldown_plugin_utils = "=1.6.0"
+rolldown_sourcemap = "=1.6.0"
+rolldown_utils = "=1.6.0"
+rustls = { version = "0.23", default-features = false, features = ["ring"] }
+satteri-arena = "0.4"
+satteri-ast = { version = "0.6", default-features = false, features = ["mdx"] }
+satteri-mdxjs = "0.4"
+satteri-parser = { version = "0.1", default-features = false, features = ["mdx"] }
+schemars = { version = "1", features = ["url2"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+serde_path_to_error = "0.1"
+serde_yaml_ng = "0.10"
+string_wizard = "=1.6.0"
+sugar_path = "3"
+tailwind = { version = "=0.7.0", default-features = false, features = ["program", "optimize"] }
+toml = "1"
+tokio-rustls = { version = "0.26", default-features = false, features = ["ring"] }
+tokio = { version = "1", features = ["fs", "io-std", "io-util", "macros", "net", "rt-multi-thread", "signal", "sync", "time"] }
+tower = { version = "0.5", features = ["util"] }
+tower-http = { version = "0.7", features = ["cors", "fs"] }
+ureq = { version = "3", default-features = false }
+url = { version = "2", features = ["serde"] }
+xxhash-rust = { version = "0.8", features = ["std", "xxh3"] }
+
+# In Rust (MIT): TanStack Router's route tree generator and route splitter, and what Vite does with
+# stylesheets, import.meta.glob and new URL.
+oj_compiler = { git = "https://github.com/lovablelabs/oj", tag = "v0.5.20" }
+oj_css = { git = "https://github.com/lovablelabs/oj", tag = "v0.5.20" }
+oj_route_tree = { git = "https://github.com/lovablelabs/oj", tag = "v0.5.20" }
+
+# Solid's own compiler (MIT). Its API for Rust can change with each version.
+solidjs-compiler = { git = "https://github.com/solidjs/solid", rev = "f61fcd272b46533530c76d9db920ddfad2047a42", default-features = false }
+
+# The compiler of StyleX (MIT), without its addon for Node.js. Its API for Rust can change with each
+# version, and the versions of SWC are those that it has.
+stylex_js = { git = "https://github.com/Dwlad90/stylex-swc-plugin", rev = "47820d89998be637284f393673b7029356cd3ca1" }
+stylex_macros = { git = "https://github.com/Dwlad90/stylex-swc-plugin", rev = "47820d89998be637284f393673b7029356cd3ca1" }
+stylex_structures = { git = "https://github.com/Dwlad90/stylex-swc-plugin", rev = "47820d89998be637284f393673b7029356cd3ca1" }
+stylex_stylesheet = { git = "https://github.com/Dwlad90/stylex-swc-plugin", rev = "47820d89998be637284f393673b7029356cd3ca1" }
+stylex_transform = { git = "https://github.com/Dwlad90/stylex-swc-plugin", rev = "47820d89998be637284f393673b7029356cd3ca1" }
+stylex_types = { git = "https://github.com/Dwlad90/stylex-swc-plugin", rev = "47820d89998be637284f393673b7029356cd3ca1" }
+stylex_utils = { git = "https://github.com/Dwlad90/stylex-swc-plugin", rev = "47820d89998be637284f393673b7029356cd3ca1" }
+swc_compiler_base = { version = "66", features = ["node"] }
+swc_core = { version = "82", features = ["common", "ecma_ast", "ecma_transforms_typescript", "ecma_utils", "ecma_visit", "stacker", "swc_atoms"] }
+swc_ecma_parser = "46"
+
+[dev-dependencies]
+tungstenite = "0.29"
+
+[profile.release]
+codegen-units = 4
+lto = "thin"
+strip = true
